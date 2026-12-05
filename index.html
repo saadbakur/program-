@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>جدول دراسة البكالوريا العلمي</title>
+<style>
+  :root {
+    --bg: #f4f7fb; --card: #ffffff; --ink: #1f2937; --muted: #6b7280;
+    --brand: #0f4c81; --brand-soft: #e8f0f8; --line: #d9e1ea;
+    --accent: #f59e0b; --ok: #16a34a; --rest: #eaf6ec;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e1620; --card: #17222f; --ink: #e5ecf4; --muted: #94a3b8;
+      --brand: #6cb4f0; --brand-soft: #1d3247; --line: #2a3a4d;
+      --accent: #fbbf24; --ok: #4ade80; --rest: #17301f;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: Tahoma, "Segoe UI", "Noto Sans Arabic", "DejaVu Sans", sans-serif;
+    line-height: 1.7;
+  }
+  header { background: var(--brand); color: #fff; padding: 22px 16px 18px; }
+  @media (prefers-color-scheme: dark) { header { background: #12304b; color: #e5ecf4; } }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 16px; }
+  header h1 { margin: 0; font-size: 24px; }
+  header p { margin: 2px 0 0; opacity: .85; font-size: 14px; }
+
+  nav { position: sticky; top: 0; z-index: 5; background: var(--card); border-bottom: 1px solid var(--line); }
+  nav .wrap { display: flex; gap: 4px; overflow-x: auto; padding-top: 6px; padding-bottom: 6px; }
+  nav button {
+    flex: 0 0 auto; border: 0; background: transparent; color: var(--muted);
+    font: inherit; font-size: 14px; padding: 8px 14px; border-radius: 8px; cursor: pointer;
+  }
+  nav button.active { background: var(--brand-soft); color: var(--brand); font-weight: bold; }
+
+  main { padding: 18px 0 50px; }
+  section { display: none; }
+  section.active { display: block; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+  h2 { font-size: 18px; margin: 0 0 10px; color: var(--brand); }
+
+  .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+  .stat { text-align: center; }
+  .stat .big { font-size: 34px; font-weight: bold; color: var(--brand); line-height: 1.2; }
+  .stat .lbl { color: var(--muted); font-size: 13px; }
+  .bar { height: 10px; background: var(--brand-soft); border-radius: 99px; overflow: hidden; margin-top: 8px; }
+  .bar > i { display: block; height: 100%; width: 0; background: var(--ok); transition: width .3s; }
+
+  .today-box { border: 2px solid var(--accent); }
+  .today-box h2 { color: var(--accent); }
+  .sess { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+  .pill { background: var(--brand-soft); color: var(--brand); border-radius: 99px; padding: 4px 12px; font-size: 14px; }
+
+  .tbl-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 560px; }
+  th { background: var(--brand-soft); color: var(--brand); text-align: right; padding: 9px 10px; border: 1px solid var(--line); font-size: 14px; }
+  td { padding: 9px 10px; border: 1px solid var(--line); vertical-align: top; font-size: 14px; }
+  td.day { font-weight: bold; white-space: nowrap; background: var(--brand-soft); }
+  #weekTable { min-width: 0; }
+  @media (max-width: 600px) {
+    #weekTable th, #weekTable td { padding: 6px 5px; font-size: 12.5px; }
+  }
+  tr.rest td:not(.day) { background: var(--rest); }
+  tr.is-today td { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+  .phases { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .phase { border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+  .phase b { color: var(--brand); display: block; }
+  ul { margin: 6px 0 0; padding-right: 20px; }
+
+  .subject { margin-bottom: 12px; }
+  .subject h3 { margin: 0 0 6px; font-size: 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .subject h3 small { color: var(--muted); font-weight: normal; font-size: 13px; }
+  label.unit { display: flex; gap: 10px; align-items: flex-start; padding: 7px 6px; border-radius: 8px; cursor: pointer; }
+  label.unit:hover { background: var(--brand-soft); }
+  label.unit input { margin-top: 6px; width: 18px; height: 18px; accent-color: var(--ok); flex: 0 0 auto; }
+  label.unit.done span { text-decoration: line-through; color: var(--muted); }
+  .when { color: var(--muted); font-size: 12px; display: block; }
+
+  .tips li { margin-bottom: 4px; }
+  input[type=date] { font: inherit; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+  button.reset { font: inherit; border: 1px solid var(--line); background: var(--card); color: var(--muted); padding: 6px 12px; border-radius: 8px; cursor: pointer; margin-top: 8px; }
+  @media print {
+    nav, button.reset { display: none; }
+    section { display: block !important; }
+    header { background: #fff; color: #000; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>جدول دراسة البكالوريا العلمي</h1>
+    <p>كانون الأول ٢٠٢٦ ← حزيران ٢٠٢٧ · حوالي ٥ ساعات دراسة يومياً</p>
+  </div>
+</header>
+
+<nav>
+  <div class="wrap" id="tabs">
+    <button data-tab="home" class="active">الرئيسية</button>
+    <button data-tab="week">الأسبوع</button>
+    <button data-tab="months">الأشهر</button>
+    <button data-tab="units">الوحدات</button>
+    <button data-tab="tips">نصائح</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- الرئيسية -->
+  <section id="home" class="active">
+    <div class="card today-box">
+      <h2>برنامج اليوم: <span id="todayName"></span></h2>
+      <div class="sess" id="todaySessions"></div>
+    </div>
+
+    <div class="grid">
+      <div class="card stat">
+        <div class="big" id="daysLeft">--</div>
+        <div class="lbl">يوم متبقي للامتحان</div>
+        <div style="margin-top:8px">
+          <label class="lbl">تاريخ الامتحان:
+            <input type="date" id="examDate">
+          </label>
+        </div>
+      </div>
+      <div class="card stat">
+        <div class="big" id="progressPct">0%</div>
+        <div class="lbl">من الوحدات منجزة (<span id="progressCount">0</span> من <span id="progressTotal">0</span>)</div>
+        <div class="bar"><i id="progressBar"></i></div>
+      </div>
+      <div class="card stat">
+        <div class="big" id="phaseName">--</div>
+        <div class="lbl">المرحلة الحالية</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>المراحل الكبيرة</h2>
+      <div class="phases">
+        <div class="phase"><b>كانون الأول – نيسان</b>إنهاء المنهاج كله (٥ أشهر)</div>
+        <div class="phase"><b>أيار</b>مراجعة أولى كاملة + حل مسائل الكتاب</div>
+        <div class="phase"><b>حزيران</b>دورات سابقة بوقت الامتحان + مراجعة نقاط الضعف</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- الأسبوع -->
+  <section id="week">
+    <div class="card">
+      <h2>الجدول الأسبوعي</h2>
+      <div class="tbl-wrap">
+        <table id="weekTable">
+          <thead><tr><th>اليوم</th><th>الجلسة الأولى</th><th>الجلسة الثانية</th><th>الجلسة الثالثة</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- الأشهر -->
+  <section id="months">
+    <div class="card">
+      <h2>توزيع المواد على الأشهر</h2>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>الفترة</th><th>رياضيات</th><th>فيزياء</th><th>كيمياء</th><th>أحياء</th></tr></thead>
+          <tbody>
+            <tr>
+              <td class="day">كانون الأول – كانون الثاني</td>
+              <td>جزء أول: الوحدات ١–٤</td>
+              <td>الوحدة ١: الحركة والتحريك</td>
+              <td>الوحدة ١: الكيمياء النووية<br>الوحدة ٢: الحالة الغازية</td>
+              <td>الوحدة ١: التنسيق العصبي والهرموني</td>
+            </tr>
+            <tr>
+              <td class="day">شباط – آذار</td>
+              <td>جزء أول: الوحدات ٥–٧<br>جزء ثاني: الوحدات ١–٣</td>
+              <td>الوحدة ٢: الكهرباء والمغناطيسية<br>الوحدة ٣: الأمواج المستقرة</td>
+              <td>الوحدة ٣: التوازن والحموض والأسس والمعايرة</td>
+              <td>الوحدة ٢: تكاثر الكائنات الحية</td>
+            </tr>
+            <tr>
+              <td class="day">نيسان</td>
+              <td>جزء ثاني: الوحدات ٤–٦</td>
+              <td>الوحدة ٤: الإلكترونيات والجسم الصلب<br>الوحدة ٥: الفيزياء الفلكية</td>
+              <td>الوحدة ٤: الكيمياء العضوية</td>
+              <td>الوحدة ٣: الوراثة</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="color:var(--muted);font-size:13px;margin-bottom:0">العربي واللغة الأجنبية بوحدة كل أسبوع تقريباً، والدين درس أو درسين بالأسبوع، بشكل موازي.</p>
+    </div>
+
+    <div class="card">
+      <h2>أيار وحزيران</h2>
+      <div class="phases">
+        <div class="phase">
+          <b>أيار: المراجعة الأولى</b>
+          <ul>
+            <li>الأسبوع ١: رياضيات (جزء أول)</li>
+            <li>الأسبوع ٢: رياضيات (جزء ثاني) + فيزياء</li>
+            <li>الأسبوع ٣: كيمياء + أحياء</li>
+            <li>الأسبوع ٤: عربي ولغة ودين + نقاط ضعف</li>
+          </ul>
+        </div>
+        <div class="phase">
+          <b>حزيران: دورات سابقة</b>
+          <ul>
+            <li>دورة كاملة لكل مادة بوقت الامتحان الحقيقي</li>
+            <li>تصحيح الأخطاء وتسجيلها بدفتر</li>
+            <li>مراجعة الأخطاء فقط بآخر أسبوع</li>
+            <li>نوم كافي قبل الامتحان</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- الوحدات -->
+  <section id="units">
+    <div class="card">
+      <h2>تتبّع الوحدات</h2>
+      <p style="margin-top:0;color:var(--muted);font-size:14px">علّم على الوحدة بعد ما تخلصها. التقدّم بينحفظ على جهازك.</p>
+      <div id="unitsList"></div>
+      <button class="reset" id="resetBtn">مسح كل التعليمات</button>
+    </div>
+  </section>
+
+  <!-- نصائح -->
+  <section id="tips">
+    <div class="card">
+      <h2>نصائح سريعة</h2>
+      <ul class="tips">
+        <li>ابدأ بالمادة الأصعب وإنت نشيط.</li>
+        <li>الرياضيات والفيزياء والكيمياء: حل مسائل كل يوم، مش قراءة بس.</li>
+        <li>الأحياء والعربي والدين أحسن بالمراجعة القصيرة المتكررة.</li>
+        <li>استراحة ١٠ دقائق بعد كل ساعة ونص.</li>
+        <li>إذا تأخرت بوحدة، كمّل بالأسبوع اللي بعده ولا تلغي المراجعة.</li>
+        <li>سجّل أخطاءك بدفتر وراجعه قبل الامتحان.</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  // ---------- تخزين آمن ----------
+  function load(key, fallback) {
+    try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+    catch (e) { return fallback; }
+  }
+  function save(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+  }
+
+  // ---------- البيانات ----------
+  // ترتيب الأيام: السبت = 0 ... الجمعة = 6
+  var days = [
+    { n: "السبت",    s: ["رياضيات (تحليل) · ساعتان", "فيزياء · ساعتان", "مراجعة · ٣٠ دقيقة"] },
+    { n: "الأحد",    s: ["كيمياء · ساعتان", "رياضيات (حل مسائل) · ساعتان", "عربي · ساعة"] },
+    { n: "الاثنين",  s: ["رياضيات (هندسة وأعداد عقدية) · ساعتان", "أحياء · ساعتان", "فيزياء (مسائل) · ساعة"] },
+    { n: "الثلاثاء", s: ["فيزياء · ساعتان", "كيمياء · ساعتان", "عربي · ساعة"] },
+    { n: "الأربعاء", s: ["أحياء · ساعتان", "رياضيات · ساعتان", "لغة أجنبية · ساعة"] },
+    { n: "الخميس",   s: ["لغة أجنبية", "دين", "مراجعة شاملة للأسبوع · ٣ ساعات"] },
+    { n: "الجمعة",   s: ["راحة، أو ساعة مراجعة خفيفة فقط"], rest: true }
+  ];
+
+  var subjects = [
+    { name: "رياضيات - جزء أول", units: [
+      ["المتتاليات والإثبات بالتدريج", "كانون الأول – كانون الثاني"],
+      ["النهايات والاستمرار", "كانون الأول – كانون الثاني"],
+      ["الاشتقاق وتطبيقاته", "كانون الأول – كانون الثاني"],
+      ["نهاية متتالية", "كانون الأول – كانون الثاني"],
+      ["التابع اللوغاريتمي", "شباط – آذار"],
+      ["التابع الأسي", "شباط – آذار"],
+      ["التكامل وتطبيقاته", "شباط – آذار"] ]},
+    { name: "رياضيات - جزء ثاني", units: [
+      ["الأشعة في الفراغ", "شباط – آذار"],
+      ["الجداء السلمي في الفراغ", "شباط – آذار"],
+      ["المستقيمات والمستويات في الفراغ", "شباط – آذار"],
+      ["الأعداد العقدية", "نيسان"],
+      ["تطبيقات الأعداد العقدية في الهندسة", "نيسان"],
+      ["التحليل التوافقي والاحتمالات", "نيسان"] ]},
+    { name: "فيزياء", units: [
+      ["الحركة والتحريك", "كانون الأول – كانون الثاني"],
+      ["الكهرباء والمغناطيسية", "شباط – آذار"],
+      ["الأمواج المستقرة", "شباط – آذار"],
+      ["الإلكترونيات والجسم الصلب", "نيسان"],
+      ["الفيزياء الفلكية", "نيسان"] ]},
+    { name: "كيمياء", units: [
+      ["الكيمياء النووية", "كانون الأول – كانون الثاني"],
+      ["الحالة الغازية", "كانون الأول – كانون الثاني"],
+      ["الكيمياء التحليلية والتوازن", "شباط – آذار"],
+      ["الكيمياء العضوية", "نيسان"] ]},
+    { name: "أحياء", units: [
+      ["التنسيق العصبي والهرموني", "كانون الأول – كانون الثاني"],
+      ["تكاثر الكائنات الحية", "شباط – آذار"],
+      ["الوراثة", "نيسان"] ]}
+  ];
+
+  // ---------- التبويبات ----------
+  var tabs = document.querySelectorAll("#tabs button");
+  tabs.forEach(function (b) {
+    b.addEventListener("click", function () {
+      tabs.forEach(function (x) { x.classList.toggle("active", x === b); });
+      document.querySelectorAll("section").forEach(function (s) {
+        s.classList.toggle("active", s.id === b.dataset.tab);
+      });
+      window.scrollTo(0, 0);
+    });
+  });
+
+  // ---------- اليوم ----------
+  // JS: الأحد = 0 ... السبت = 6  ->  فهرسنا: السبت = 0
+  var jsDay = new Date().getDay();
+  var todayIdx = (jsDay + 1) % 7;
+  document.getElementById("todayName").textContent = days[todayIdx].n;
+  var sessBox = document.getElementById("todaySessions");
+  days[todayIdx].s.forEach(function (t) {
+    var p = document.createElement("span");
+    p.className = "pill"; p.textContent = t; sessBox.appendChild(p);
+  });
+
+  // ---------- جدول الأسبوع ----------
+  var tbody = document.querySelector("#weekTable tbody");
+  days.forEach(function (d, i) {
+    var tr = document.createElement("tr");
+    if (d.rest) tr.className = "rest";
+    if (i === todayIdx) tr.className += " is-today";
+    var th = document.createElement("td"); th.className = "day"; th.textContent = d.n; tr.appendChild(th);
+    if (d.rest) {
+      var td = document.createElement("td"); td.colSpan = 3; td.textContent = d.s[0]; tr.appendChild(td);
+    } else {
+      d.s.forEach(function (t) {
+        var td = document.createElement("td"); td.textContent = t; tr.appendChild(td);
+      });
+    }
+    tbody.appendChild(tr);
+  });
+
+  // ---------- المرحلة الحالية ----------
+  (function () {
+    var m = new Date().getMonth(); // 0 = كانون الثاني
+    var name;
+    if (m === 4) name = "المراجعة الأولى";
+    else if (m === 5) name = "دورات سابقة";
+    else if (m >= 6 && m <= 10) name = "قبل البداية";
+    else name = "إنهاء المنهاج";
+    document.getElementById("phaseName").textContent = name;
+  })();
+
+  // ---------- عدّاد الامتحان ----------
+  var examInput = document.getElementById("examDate");
+  var exam = load("exam", "2027-06-10");
+  examInput.value = exam;
+  function updateCountdown() {
+    var d = new Date(examInput.value + "T00:00:00");
+    var now = new Date(); now.setHours(0, 0, 0, 0);
+    var diff = Math.round((d - now) / 86400000);
+    document.getElementById("daysLeft").textContent = isNaN(diff) ? "--" : Math.max(diff, 0);
+  }
+  examInput.addEventListener("change", function () { save("exam", examInput.value); updateCountdown(); });
+  updateCountdown();
+
+  // ---------- الوحدات والتقدّم ----------
+  var done = load("done", {});
+  var list = document.getElementById("unitsList");
+  var total = 0;
+  subjects.forEach(function (s, si) {
+    total += s.units.length;
+    var wrap = document.createElement("div"); wrap.className = "subject";
+    var h = document.createElement("h3");
+    var title = document.createElement("span"); title.textContent = s.name;
+    var cnt = document.createElement("small"); cnt.id = "cnt-" + si;
+    h.appendChild(title); h.appendChild(cnt); wrap.appendChild(h);
+    s.units.forEach(function (u, ui) {
+      var key = si + "-" + ui;
+      var lab = document.createElement("label"); lab.className = "unit";
+      var cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!done[key];
+      var box = document.createElement("div");
+      var sp = document.createElement("span"); sp.textContent = (ui + 1) + ". " + u[0];
+      var wh = document.createElement("span"); wh.className = "when"; wh.textContent = u[1];
+      box.appendChild(sp); box.appendChild(wh);
+      lab.appendChild(cb); lab.appendChild(box);
+      if (cb.checked) lab.classList.add("done");
+      cb.addEventListener("change", function () {
+        if (cb.checked) done[key] = 1; else delete done[key];
+        lab.classList.toggle("done", cb.checked);
+        save("done", done); refresh();
+      });
+      wrap.appendChild(lab);
+    });
+    list.appendChild(wrap);
+  });
+
+  function refresh() {
+    var c = Object.keys(done).length;
+    var pct = total ? Math.round(c * 100 / total) : 0;
+    document.getElementById("progressPct").textContent = pct + "%";
+    document.getElementById("progressCount").textContent = c;
+    document.getElementById("progressTotal").textContent = total;
+    document.getElementById("progressBar").style.width = pct + "%";
+    subjects.forEach(function (s, si) {
+      var n = 0;
+      s.units.forEach(function (u, ui) { if (done[si + "-" + ui]) n++; });
+      document.getElementById("cnt-" + si).textContent = n + " / " + s.units.length;
+    });
+  }
+  refresh();
+
+  document.getElementById("resetBtn").addEventListener("click", function () {
+    if (!confirm("متأكد بدك تمسح كل التعليمات؟")) return;
+    done = {}; save("done", done);
+    document.querySelectorAll("#unitsList input").forEach(function (cb) {
+      cb.checked = false; cb.closest("label").classList.remove("done");
+    });
+    refresh();
+  });
+</script>
+</body>
+</html>
